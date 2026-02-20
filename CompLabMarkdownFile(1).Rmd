@@ -1,0 +1,295 @@
+---
+title: "Week 0 Computer lab. *Introduction to R.*"
+author: "Prof. Ian Hall, Room 2.140 Alan Turing Building."
+output:
+  html_document:
+    df_print: paged
+---
+
+# Introduction
+
+This is an [R Markdown](http://rmarkdown.rstudio.com) Notebook. When you execute code within the notebook, the results appear beneath the code.
+
+Try executing this chunk by clicking the *Run* button within the chunk or by placing your cursor inside it and pressing *Ctrl+Shift+Enter*.
+
+```{r}
+plot(cars)
+```
+
+Add a new chunk by clicking the *Insert Chunk* button on the toolbar or by pressing *Ctrl+Alt+I*.
+
+When you save the notebook, an HTML file containing the code and output will be saved alongside it (click the *Preview* button or press *Ctrl+Shift+K* to preview the HTML file).
+
+The preview shows you a rendered HTML copy of the contents of the editor. Consequently, unlike *Knit*, *Preview* does not run any R code chunks. Instead, the output of the chunk when it was last run in the editor is displayed.
+
+# Part 1. Simulation
+
+Firstly we will randomly sample 100 data points from a Uniform and a Normal random variable
+
+```{r}
+ru <- runif(100, 0, 1)
+rn <- rnorm(100, 0, 1)
+
+par(mfrow=c(1,2))
+hist(ru)
+hist(rn)
+
+```
+
+Note that these plots whilst quick are unacceptible. There is no meaningful title or axis label.
+
+```{r}
+par(mfrow=c(1,2))
+hist(ru, main='Histogram of a Uniformly \ndistributed RV, U(x;0,1)', xlab='x')
+hist(rn, main='Histogram of a Normally \ndistributed RV, N(x;0,1)', xlab='x')
+
+```
+
+Is better.
+
+We can also create boxplots
+
+```{r}
+par(mfrow=c(1,2))
+boxplot(ru)
+abline(h=0.5, col=2)
+abline(h=c(qunif(0.25),0.5,qunif(0.75)), col=2, lty=c(2,1,2))
+
+boxplot(rn)
+abline(h=c(qnorm(0.25),0,qnorm(0.75)), col=2, lty=c(2,1,2))
+
+```
+
+Q1) attempt to add title to these plots
+
+```{r}
+
+```
+
+Q2) Simulate 100 data points from a Gamma-distributed random variable with scale parameter of 0.5 and shape of 3. Hint you may use the rgamma function and try ?rgamma to find syntax for function call.
+
+```{r}
+
+```
+
+Q3) draw a histogram and boxplot of the simulated data
+
+```{r}
+
+```
+
+Q4) find the sample mean, median and standard deviation. Compare with the population mean and standard deviation.
+
+You may use that the mean of a Gamma random variable is $\mu=\alpha*\beta$ for shape $\alpha$ and scale $\beta$. The standard deviation $\sigma = \sqrt{\alpha} \beta$.
+
+```{r}
+
+```
+
+# Part 2: Mammal sleep patterns
+
+Now open msleep data in ggplot2 package
+
+```{r}
+library(ggplot2)
+library(dplyr)  
+# open data
+msleep
+```
+
+Q5) plot boxplot of total sleep (in msleep data frame (or 'tibble') as sleep_total)
+
+```{r}
+
+```
+
+Q6) plot histogram of total sleep
+
+```{r}
+
+```
+
+Q7) Which is likely more informative?
+
+Q8) Create 5 point summary and find the mean and standard deviation
+
+```{r}
+
+```
+
+Going further:
+
+```{r}
+ggplot(data=msleep, mapping=aes(x=sleep_total, y=vore))+
+  geom_boxplot()+
+  labs(title="Boxplot of total sleep recorded in mammals by food source", 
+       y="Type of food - 'vore'", x="Sleep (hrs)",
+       caption='Data from msleep tibble in ggplot2 package')
+```
+
+insectivores look interesting... let us look at 
+
+```{r}
+ggplot(data=msleep, mapping=aes(x=sleep_total, y=vore))+
+  geom_violin()+
+  geom_jitter()+
+  labs(title="Violing and jitter of total sleep recorded in mammals by food source", 
+       y="Source of food - 'vore'", x="Sleep (hrs)",
+       caption='Data from msleep tibble in ggplot2 package')
+```
+
+```{r}
+ggplot(data=msleep, mapping=aes(x=sleep_total, y=order))+
+  geom_boxplot()+
+  labs(title="Violin and jitter of total sleep recorded in mammals by order", 
+       y="Order", x="Sleep (hrs)",
+       caption='Data from msleep tibble in ggplot2 package')
+```
+
+```{r}
+ggplot(data=msleep, mapping=aes(x=sleep_total, y=conservation))+
+  geom_boxplot()+
+  labs(title="Boxplot of total sleep recorded in mammals by conservation criteria", 
+       y="Conservation needs", x="Sleep (hrs)",
+       caption='Data from msleep tibble in ggplot2 package')
+```
+
+```{r}
+ggplot(data=msleep, mapping=aes(x=sleep_total, y=genus))+
+  geom_boxplot()+
+  labs(title="Boxplot of total sleep recorded in mammals by genus", 
+       y="Genus", x="Sleep (hrs)",
+       caption='Data from msleep tibble in ggplot2 package')
+```
+
+Messy - too many categories to plot nicely
+
+```{r}
+ggplot(data=msleep, mapping=aes(x=brainwt, y=name))+
+  geom_boxplot()+
+  labs(title="Boxplot of brain weight recorded in mammals by species", 
+       y="Species", x="Sleep (hrs)",
+       caption='Data from msleep tibble in ggplot2 package')
+```
+
+Messy again and x axis is too extend so consider transform.
+
+Finally, we can also overlay smoothers to data to look at trends, but do not ignore warning messages as this may be important.
+
+```{r}
+# do animals with smaller brains sleep more
+ggplot(data=msleep, mapping=aes(x=sleep_total, y=log(brainwt)))+
+  geom_point()+
+  geom_smooth()+
+  labs(title="Scatter plot of total sleep recorded in mammals", 
+       subtitle = "Do animals with smaller brains sleep more?",
+       y="Log(Brain Weight)", x="Sleep (hrs)",
+       caption='Data from msleep tibble in ggplot2 package')
+
+```
+
+# Part 3: Fuel Economy (additional plots)
+
+Now we will load a package for improved plotting, *ggplot2* and use one of the internal datasets "mpg"
+
+```{r}
+library(ggplot2)
+library(dplyr)  
+
+mpg
+```
+
+The package *ggplot2* has excellent web resources and support. The book **R for Data Science** gives a very applied overview of it and related packages.
+
+We can still plot with standard tools
+
+```{r}
+plot(mpg$displ, mpg$hwy)
+```
+
+And we can calcuate mean and plot histogram as before with simulated data
+
+```{r}
+mean(mpg$hwy)
+```
+
+```{r}
+par(mfrow=c(2,1))
+hist(mpg$hwy)
+hist(mpg$hwy, breaks= seq(0, 50,2), main='Histograms of Fuel efficiency', xlab='Miles per gallon')
+```
+
+```{r}
+boxplot(mpg$hwy, main='Box and whisker plot of Fuel efficiency', ylab='Miles per gallon')
+
+```
+
+```{r}
+ggplot(data=mpg)+
+  geom_boxplot(mapping=aes(y=hwy))+
+  labs(title="Box and whisker plot of Fuel efficiency", 
+       y="Fuel Efficiency (mpg)")
+```
+
+```{r}
+ggplot(data=mpg)+
+  geom_histogram(mapping=aes(y=hwy), binwidth = 1)+
+  geom_boxplot(mapping=aes(y=hwy), colour='red')+
+  labs(title="Box and whisker plot of Fuel efficiency", 
+       y="Fuel Efficiency (mpg)")
+```
+
+```{r}
+ggplot(data=mpg)+
+  geom_boxplot(mapping=aes(x=hwy, y=trans))+
+  labs(title="Box and whisker plot of Fuel efficiency", 
+       y="Transmission", x="Fuel Efficiency (mpg)")
+
+```
+
+```{r}
+ggplot(data=mpg)+
+  geom_boxplot(mapping=aes(x=hwy, y=as.factor(year)))+
+  labs(title="Box and whisker plot of Fuel efficiency", 
+       y="Year", x="Fuel Efficiency (mpg)", 
+       subtitle = 'Fuel efficiency is measured in miles per gallon (mpg)',
+       caption='Data from mpg tibble in ggplot2 package')
+```
+
+```{r}
+ggplot(data=mpg)+
+  geom_boxplot(mapping=aes(x=hwy, y=manufacturer))+
+  labs(title="Box and whisker plot of Fuel efficiency", 
+       y="Manufacturer", x="Fuel Efficiency (mpg)",
+       caption='Data from mpg tibble in ggplot2 package')
+```
+
+```{r}
+ggplot(data=mpg)+
+  geom_boxplot(mapping=aes(x=hwy, y=class))+
+  labs(title="Box and whisker plot of Fuel efficiency", 
+       y="Type of car", x="Fuel Efficiency (mpg)",
+       caption='Data from mpg tibble in ggplot2 package')
+```
+
+```{r}
+ggplot(data=mpg, mapping=aes(x=hwy, y=class))+
+  geom_violin()+
+  geom_boxplot(width=0.1)+
+  labs(title="Box and whisker plot with violin plot of Fuel efficiency", 
+       y="Type of car", x="Fuel Efficiency (mpg)",
+       caption='Data from mpg tibble in ggplot2 package',
+       subtitle='Sometimes the shape of distribution is worth checking and histogram is messy')
+```
+
+```{r}
+ggplot(data=mpg, mapping=aes(x=hwy, y=class))+
+  geom_violin()+
+  geom_jitter(shape=16, position=position_jitter(0.1))+
+  labs(title="Violin plot of Fuel efficiency with jitter of data points", 
+       y="Type of car", x="Fuel Efficiency (mpg)",
+       caption='Data from mpg tibble in ggplot2 package',
+       subtitle='Using jitter allows overlapping points to be seen')
+```
+Violin and jitter are useful but are advanced methods as they involve a manipulation of the data that may not be appropriate and need tuning for certain circumstances. 
+
