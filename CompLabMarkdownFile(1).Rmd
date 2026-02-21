@@ -117,13 +117,13 @@ msleep
 Q5) plot boxplot of total sleep (in msleep data frame (or 'tibble') as sleep_total)
 
 ```{r}
-boxplot(msleep['sleep_total'], main="Boxplot of total sleep")
+boxplot(msleep$sleep_total, main="Boxplot of total sleep")
 ```
 
 Q6) plot histogram of total sleep
 
 ```{r}
-
+hist(msleep$sleep_total, main="Histogram of total sleep", xlab='x')
 ```
 
 Q7) Which is likely more informative?
@@ -131,7 +131,13 @@ Q7) Which is likely more informative?
 Q8) Create 5 point summary and find the mean and standard deviation
 
 ```{r}
-
+print(max(msleep$sleep_total))
+print(min(msleep$sleep_total))
+print(median(msleep$sleep_total))
+quantile(msleep$sleep_total, 0.25)
+quantile(msleep$sleep_total, 0.75)
+mean(msleep$sleep_total)
+sd(msleep$sleep_total)
 ```
 
 Going further:
